@@ -1,0 +1,14 @@
+{
+    "name": "Calzavaradavide83.DavideIndieToolkit.Editor.Tests",
+    "references": [
+        "Calzavaradavide83.DavideIndieToolkit.Editor",
+        "Calzavaradavide83.DavideIndieToolkit"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": []
+}

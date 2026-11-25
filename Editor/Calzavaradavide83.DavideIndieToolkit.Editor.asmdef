@@ -1,0 +1,10 @@
+{
+    "name": "Calzavaradavide83.DavideIndieToolkit.Editor",
+    "references": [
+      "Calzavaradavide83.DavideIndieToolkit"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": []
+}
