@@ -96,7 +96,7 @@ namespace Calzavaradavide83.DavideIndieToolkit.Editor
             }
         }
 
-        // Riga in alto: menu a tendina con i temi e bottone per aprire la palette.
+        // Riga in alto: una scheda per ogni tema e il bottone per aprire la palette.
         void DrawToolbar()
         {
             string[] names = new string[palettes.Count];
@@ -105,28 +105,21 @@ namespace Calzavaradavide83.DavideIndieToolkit.Editor
                 names[i] = palettes[i].name;
             }
 
-            EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
-            selectedPalette = EditorGUILayout.Popup(selectedPalette, names, EditorStyles.toolbarPopup);
-            if (GUILayout.Button("Apri palette", EditorStyles.toolbarButton, GUILayout.Width(90)))
+            GUILayout.BeginHorizontal();
+            selectedPalette = GUILayout.Toolbar(selectedPalette, names);
+            if (GUILayout.Button("Apri palette", GUILayout.Width(90)))
             {
                 Selection.activeObject = palettes[selectedPalette];
             }
-            EditorGUILayout.EndHorizontal();
+            GUILayout.EndHorizontal();
         }
 
         // Griglia di anteprime, tante colonne quante ne stanno nella finestra.
         void DrawGrid(List<GameObject> prefabs)
         {
-            int columns = (int)((position.width - 20f) / (cellSize + 4f));
-            if (columns < 1)
-            {
-                columns = 1;
-            }
-
-            scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
-            EditorGUILayout.BeginHorizontal();
-
-            int column = 0;
+            // Due liste parallele: i prefab e quello che si vede (nome + anteprima).
+            List<GameObject> validPrefabs = new List<GameObject>();
+            List<GUIContent> cells = new List<GUIContent>();
             foreach (GameObject prefab in prefabs)
             {
                 if (prefab == null)
@@ -134,41 +127,37 @@ namespace Calzavaradavide83.DavideIndieToolkit.Editor
                     continue; // prefab cancellato dal progetto dopo aver riempito la palette
                 }
 
-                // Riga piena: chiudo la riga e ne comincio una nuova.
-                if (column == columns)
+                Texture preview = AssetPreview.GetAssetPreview(prefab);
+                if (preview == null)
                 {
-                    EditorGUILayout.EndHorizontal();
-                    EditorGUILayout.BeginHorizontal();
-                    column = 0;
+                    // L'anteprima non è ancora pronta: usiamo l'iconcina piccola.
+                    preview = AssetPreview.GetMiniThumbnail(prefab);
                 }
-
-                DrawCell(prefab);
-                column = column + 1;
+                validPrefabs.Add(prefab);
+                cells.Add(new GUIContent(prefab.name, preview));
             }
 
-            EditorGUILayout.EndHorizontal();
-            EditorGUILayout.EndScrollView();
-        }
-
-        // Una cella: bottone con l'anteprima e sotto il nome.
-        void DrawCell(GameObject prefab)
-        {
-            EditorGUILayout.BeginVertical(GUILayout.Width(cellSize));
-
-            Texture preview = AssetPreview.GetAssetPreview(prefab);
-            if (preview == null)
+            int columns = (int)((position.width - 20f) / (cellSize + 4f));
+            if (columns < 1)
             {
-                // L'anteprima non è ancora pronta: usiamo l'iconcina piccola.
-                preview = AssetPreview.GetMiniThumbnail(prefab);
+                columns = 1;
             }
 
-            if (GUILayout.Button(preview, GUILayout.Width(cellSize), GUILayout.Height(cellSize)))
+            // Bottone con l'immagine sopra e il nome sotto.
+            GUIStyle cellStyle = new GUIStyle(GUI.skin.button);
+            cellStyle.imagePosition = ImagePosition.ImageAbove;
+            cellStyle.fixedWidth = cellSize;
+            cellStyle.fixedHeight = cellSize + 20f;
+
+            scrollPosition = GUILayout.BeginScrollView(scrollPosition);
+            // -1 = nessuna cella selezionata. Se clicchi, restituisce il numero della cella.
+            int clicked = GUILayout.SelectionGrid(-1, cells.ToArray(), columns, cellStyle);
+            GUILayout.EndScrollView();
+
+            if (clicked >= 0)
             {
-                PlaceAtOrigin(prefab);
+                PlaceAtOrigin(validPrefabs[clicked]);
             }
-            GUILayout.Label(prefab.name, EditorStyles.miniLabel, GUILayout.Width(cellSize));
-
-            EditorGUILayout.EndVertical();
         }
 
         /// <summary>
